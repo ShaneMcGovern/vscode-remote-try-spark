@@ -27,6 +27,7 @@
         "nunit",
         "opendb",
         "opensdf",
+        "passwordless",
         "pidb",
         "psess",
         "publishproj",

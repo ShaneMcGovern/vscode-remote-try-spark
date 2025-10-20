@@ -6,8 +6,8 @@
 FROM spark:4.0.0-scala2.13-java17-python3-ubuntu
 
 # Metadata labels for image documentation
-LABEL maintainer="your-email@example.com"
-LABEL description="Apache Spark development environment with Jupyter and uv package manager"
+LABEL maintainer="shanemcgovern+vscode-remote-try-spark@protonmail.com"
+LABEL description="Spark sample project for trying out Dev Containers"
 LABEL version="1.0"
 
 # Switch to root user for system-level installations and configurations
@@ -64,8 +64,7 @@ c.ServerApp.password = ''
 # Bind to all network interfaces to allow external connections
 c.ServerApp.ip = '0.0.0.0'
 
-# Set the root directory for Jupyter notebooks
-c.ServerApp.root_dir = './examples/jupyter'
+c.ServerApp.root_dir = 'examples/jupyter'
 EOF
 
 # Configure git to trust repositories in VSCode devcontainer workspaces

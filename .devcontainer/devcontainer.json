@@ -57,12 +57,7 @@
 				"ms-python.python", // Python language support
 				"ms-toolsai.jupyter", // Jupyter notebook support
 				"ms-python.vscode-pylance" // Python language server (type checking, IntelliSense)
-			],
-			// VS Code settings specific to this dev container
-			"settings": {
-				"python.defaultInterpreterPath": "/usr/bin/python3",
-				"jupyter.notebookFileRoot": "${workspaceFolder}/examples/jupyter"
-			}
+			]
 		}
 	}
 }
