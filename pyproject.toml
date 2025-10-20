@@ -1,0 +1,31 @@
+[project]
+name = "apache-spark-pyspark-devcontainer"
+version = "0.1.0"
+description = "Apache Spark development environment with PySpark and Jupyter"
+readme = "README.md"
+# ~= allows only patch versions: ~=3.10.0 means >=3.10.0,<3.11.0
+# Consider >=3.10,<3.13 for broader compatibility
+requires-python = "~=3.10.0"
+authors = [
+    { name = "Shane McGovern", email = "shanemcgovern+vscode-remote-try-spark@protonmail.com" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["spark", "pyspark", "jupyter", "data-analysis"]
+classifiers = [
+    "Development Status :: 1 - Release",
+    "Programming Language :: Python :: 3.10",
+]
+dependencies = [
+    "matplotlib>=3.10.7",
+    "pandas>=2.3.3",
+]
+
+[project.urls]
+Repository = "https://github.com/ShaneMcGovern/vscode-remote-try-spark"
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "pyspark>=4.0.0",
+]
