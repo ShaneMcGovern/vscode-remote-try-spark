@@ -1,39 +1,68 @@
-// For format details, see https://aka.ms/devcontainer.json. For config options, see the
-// README at: https://github.com/devcontainers/templates/tree/main/src/python
 {
-	"name": "Python 3",
-	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-	"image": "mcr.microsoft.com/devcontainers/python:1-3.12",
-
-	// Features to add to the dev container. More info: https://containers.dev/features.
-	// "features": {},
-
-	// Configure tool-specific properties.
-	"customizations": {
-		// Configure properties specific to VS Code.
-		"vscode": {
-			"settings": {},
-			"extensions": [
-				"streetsidesoftware.code-spell-checker"
-			]
-		}
+	// Container display name - appears in VS Code's container list
+	"name": "spark:4.0.0-scala2.13-java17-python3-ubuntu",
+	// Build configuration - references the Dockerfile in the same directory
+	"build": {
+		"dockerfile": "Dockerfile"
 	},
-	
-	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	// "forwardPorts": [9000],
-
-	// Use 'portsAttributes' to set default properties for specific forwarded ports. 
-	// More info: https://containers.dev/implementors/json_reference/#port-attributes
+	// Run all processes inside the container as the 'spark' user (non-root)
+	"remoteUser": "spark",
+	// Fix git permissions for the workspace folder to prevent "dubious ownership" errors
+	"postCreateCommand": "sudo chown -R spark:spark ${containerWorkspaceFolder}/.git",
+	// postStartCommand: Runs every time the container starts (including restarts)
+	// 
+	// This command performs the following steps IN ORDER:
+	// 1. Starts Spark Master service (listening on all interfaces via SPARK_MASTER_HOST=0.0.0.0)
+	// 2. Waits for Master to be ready by polling port 7077 with netstat
+	// 3. Starts Spark Worker and connects it to the Master using the container's IP
+	// 4. Installs Python dependencies with 'uv sync' (reads pyproject.toml)
+	// 5. Launches Jupyter Lab server (configured in Dockerfile to run without authentication)
+	//
+	// The bash -c wrapper allows us to use shell features like export, &&, and command substitution
+	// The services started with $SPARK_HOME/sbin scripts run as background daemons
+	"postStartCommand": "bash -c 'export SPARK_MASTER_HOST=0.0.0.0 && $SPARK_HOME/sbin/start-master.sh && until netstat -tuln | grep -q \":7077.*LISTEN\" 2>/dev/null; do sleep 1; done && $SPARK_HOME/sbin/start-worker.sh spark://$(hostname -i):7077' && uv sync && uv run jupyter lab",
+	// Port forwarding: Expose container ports to the host machine
+	// These ports are automatically forwarded when the container starts
+	"forwardPorts": [
+		8080, // Spark Master Web UI
+		7077, // Spark Master service port (cluster connection)
+		4040, // Spark Application Web UI (appears when running Spark jobs)
+		8888 // Jupyter Lab web interface
+	],
+	// Port attributes: Configure how forwarded ports behave and are labeled
 	"portsAttributes": {
-		"9000": {
-			"label": "Hello Remote World",
+		"8080": {
+			"label": "Spark Master UI",
+			// 'silent' means don't show a notification when this port is forwarded
+			"onAutoForward": "silent"
+		},
+		"7077": {
+			"label": "Spark Master",
+			"onAutoForward": "silent"
+		},
+		"4040": {
+			"label": "Spark Application UI",
+			"onAutoForward": "silent"
+		},
+		"8888": {
+			"label": "Jupyter Notebook",
+			// 'notify' means show a notification when this port is forwarded
 			"onAutoForward": "notify"
 		}
 	},
-
-	// Use 'postCreateCommand' to run commands after the container is created.
-	"postCreateCommand": "pip3 install -r requirements.txt"
-
-	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	// "remoteUser": "root"
+	// These extensions are installed inside the container, not on the host machine
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-python.python", // Python language support
+				"ms-toolsai.jupyter", // Jupyter notebook support
+				"ms-python.vscode-pylance" // Python language server (type checking, IntelliSense)
+			],
+			// VS Code settings specific to this dev container
+			"settings": {
+				"python.defaultInterpreterPath": "/usr/bin/python3",
+				"jupyter.notebookFileRoot": "${workspaceFolder}/examples/jupyter"
+			}
+		}
+	}
 }
